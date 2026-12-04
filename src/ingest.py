@@ -16,7 +16,7 @@ from chromadb.api import ClientAPI
 from chromadb.utils import embedding_functions
 from sentence_transformers import SentenceTransformer
 
-from config import settings
+from src.config import settings
 
 logger = logging.getLogger(__name__)
 

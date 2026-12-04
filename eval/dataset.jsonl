@@ -1,0 +1,40 @@
+{"question": "What is FastAPI and what are its main advantages?", "gold_doc_id": "index", "gold_chunk_id": 0}
+{"question": "How do I create my first FastAPI application?", "gold_doc_id": "index", "gold_chunk_id": 1}
+{"question": "What is the basic structure of a FastAPI endpoint?", "gold_doc_id": "index", "gold_chunk_id": 0}
+{"question": "How does FastAPI generate API documentation?", "gold_doc_id": "index", "gold_chunk_id": 2}
+{"question": "What are the prerequisites for running FastAPI?", "gold_doc_id": "index", "gold_chunk_id": 1}
+{"question": "What are some alternatives to FastAPI for building web APIs?", "gold_doc_id": "alternatives", "gold_chunk_id": 0}
+{"question": "When should I choose Django over FastAPI?", "gold_doc_id": "alternatives", "gold_chunk_id": 1}
+{"question": "How does FastAPI compare to Flask in terms of performance?", "gold_doc_id": "alternatives", "gold_chunk_id": 2}
+{"question": "What are the trade-offs between FastAPI and Django REST Framework?", "gold_doc_id": "alternatives", "gold_chunk_id": 1}
+{"question": "Which other Python web frameworks are similar to FastAPI?", "gold_doc_id": "alternatives", "gold_chunk_id": 0}
+{"question": "How does FastAPI support asynchronous code?", "gold_doc_id": "async", "gold_chunk_id": 0}
+{"question": "Can I use async def for my FastAPI endpoints?", "gold_doc_id": "async", "gold_chunk_id": 1}
+{"question": "What are the performance benefits of async in FastAPI?", "gold_doc_id": "async", "gold_chunk_id": 0}
+{"question": "How do I handle blocking code within a FastAPI async endpoint?", "gold_doc_id": "async", "gold_chunk_id": 2}
+{"question": "What is the difference between async def and regular def in FastAPI?", "gold_doc_id": "async", "gold_chunk_id": 1}
+{"question": "How to get proper editor autocompletion support for FastAPI code?", "gold_doc_id": "editor-support", "gold_chunk_id": 0}
+{"question": "What type annotations does FastAPI use for its parameters?", "gold_doc_id": "editor-support", "gold_chunk_id": 1}
+{"question": "Do I need special IDE configuration for FastAPI projects?", "gold_doc_id": "editor-support", "gold_chunk_id": 0}
+{"question": "How does FastAPI integrate with Python type checkers?", "gold_doc_id": "editor-support", "gold_chunk_id": 2}
+{"question": "What editor features are available when writing FastAPI applications?", "gold_doc_id": "editor-support", "gold_chunk_id": 1}
+{"question": "How do I manage application configuration using environment variables in FastAPI?", "gold_doc_id": "environment-variables", "gold_chunk_id": 0}
+{"question": "What is Pydantic Settings and how does it relate to FastAPI?", "gold_doc_id": "environment-variables", "gold_chunk_id": 1}
+{"question": "How to load a database connection URL from an environment variable?", "gold_doc_id": "environment-variables", "gold_chunk_id": 2}
+{"question": "What are best practices for handling secrets in a FastAPI application?", "gold_doc_id": "environment-variables", "gold_chunk_id": 3}
+{"question": "How do .env files work in a FastAPI project?", "gold_doc_id": "environment-variables", "gold_chunk_id": 0}
+{"question": "What is the FastAPI CLI and what does it provide?", "gold_doc_id": "fastapi-cli", "gold_chunk_id": 0}
+{"question": "How do I create a new FastAPI project using the CLI?", "gold_doc_id": "fastapi-cli", "gold_chunk_id": 1}
+{"question": "What commands are available in the FastAPI CLI?", "gold_doc_id": "fastapi-cli", "gold_chunk_id": 2}
+{"question": "How to run a FastAPI project from the command line?", "gold_doc_id": "fastapi-cli", "gold_chunk_id": 1}
+{"question": "What are the recommended project structures for FastAPI CLI projects?", "gold_doc_id": "fastapi-cli", "gold_chunk_id": 3}
+{"question": "What are the main features that make FastAPI different from other frameworks?", "gold_doc_id": "features", "gold_chunk_id": 0}
+{"question": "What types of request parameters does FastAPI support?", "gold_doc_id": "features", "gold_chunk_id": 1}
+{"question": "How does FastAPI validate request data automatically?", "gold_doc_id": "features", "gold_chunk_id": 2}
+{"question": "What is OpenAPI schema generation in FastAPI?", "gold_doc_id": "features", "gold_chunk_id": 3}
+{"question": "Does FastAPI support WebSockets out of the box?", "gold_doc_id": "features", "gold_chunk_id": 4}
+{"question": "How do Python type hints work with FastAPI parameters?", "gold_doc_id": "python-types", "gold_chunk_id": 0}
+{"question": "Which Python types are natively supported by FastAPI?", "gold_doc_id": "python-types", "gold_chunk_id": 1}
+{"question": "How to use dataclasses as request models in FastAPI?", "gold_doc_id": "python-types", "gold_chunk_id": 2}
+{"question": "What role do type annotations play in FastAPI dependency injection?", "gold_doc_id": "python-types", "gold_chunk_id": 3}
+{"question": "Can I use Optional and Union types in FastAPI endpoint parameters?", "gold_doc_id": "python-types", "gold_chunk_id": 4}
