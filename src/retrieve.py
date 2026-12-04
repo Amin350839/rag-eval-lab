@@ -58,7 +58,10 @@ class RetrievalEngine:
         
         if mode == "dense":
             results = self.collection.query(query_texts=[query], n_results=top_k)
-            return [{"id": id_, "score": score} for id_, score in zip(results["ids"][0], results["distances"][0])]
+            retrieved_ids = results["ids"][0]
+            retrieved_scores = results["distances"][0]
+            return [{"id": id_, "score": score, "content": self.documents[self.ids.index(id_)]}
+                    for id_, score in zip(retrieved_ids, retrieved_scores)]
             
         elif mode in ["hybrid", "rerank"]:
             # Dense
@@ -94,7 +97,9 @@ class RetrievalEngine:
             rerank_scores = self.reranker.predict(pairs)
             
             reranked = sorted(zip(candidate_ids, rerank_scores), key=lambda x: x[1], reverse=True)
-            return [{"id": id_, "score": score} for id_, score in reranked[:top_k]]
+            retrieved_ids = [id_ for id_, _ in reranked[:top_k]]
+            return [{"id": id_, "score": score, "content": self.documents[self.ids.index(id_)]}
+                    for id_, score in reranked[:top_k]]
             
         else:
             raise ValueError(f"Unknown retrieval mode: {mode}")

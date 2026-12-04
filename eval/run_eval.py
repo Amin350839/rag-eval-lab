@@ -240,7 +240,7 @@ def run_evaluation(mode: str = "dense") -> Dict[str, float]:
     return results
 
 
-def run_all_evaluations() -> None:
+def run_all_evaluations() -> Dict[str, Dict[str, float]]:
     """Run evaluation for all retrieval modes and write combined results."""
     dataset: List[Dict[str, Any]] = load_dataset()
     if not dataset:
@@ -358,7 +358,7 @@ if __name__ == "__main__":
         else:
             print(f"Invalid mode: {mode}. Valid modes are: {', '.join(MODES)}")
     else:
-        run_all_evaluations()
+        all_results = run_all_evaluations()
         print("\n=== Evaluation Results (All Modes) ===")
         for mode, metrics in all_results.items():
             print(f"\n**Mode: {mode}**")
