@@ -20,14 +20,15 @@ PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.config import settings
-from src.ingest import create_chroma_collection, COLLECTION_NAME
+from src.retrieve import retrieve
 
 logger = logging.getLogger(__name__)
 
 EVAL_DIR: Path = Path(__file__).resolve().parent
 DATASET_PATH: Path = EVAL_DIR / "dataset.jsonl"
 RESULTS_PATH: Path = EVAL_DIR / "results.md"
-TOP_K: int = 5
+TOP_K_RECALL: int = 5
+MODES: List[str] = ["dense", "hybrid", "rerank"]
 
 
 def load_dataset(path: Path = DATASET_PATH) -> List[Dict[str, Any]]:
@@ -141,29 +142,22 @@ def compute_recall_at_k(
 
 def retrieve_top_k(
     query: str,
-    k: int = TOP_K,
-    collection: Optional[Any] = None,
+    k: int = TOP_K_RECALL,
+    mode: str = "dense",
 ) -> List[str]:
-    """Retrieve top-k chunk IDs using Dense retrieval mode (Chroma vector search).
+    """Retrieve top-k chunk IDs using the specified retrieval mode.
 
     Args:
         query: The natural language question to search for.
         k: Number of results to retrieve.
-        collection: An optional pre-opened Chroma collection. If None, one is created.
+        mode: Retrieval mode ("dense", "hybrid", or "rerank").
 
     Returns:
         A list of chunk IDs (in the format "{doc_id}_{chunk_index}") in relevance order.
     """
-    if collection is None:
-        _, collection = create_chroma_collection(settings.chroma_persist_dir)
+    results = retrieve(query, mode=mode)
+    return [result["id"] for result in results]
 
-    results: Any = collection.query(
-        query_texts=[query],
-        n_results=k,
-    )
-    # Chroma returns results as a dict with "ids" as a list of lists
-    ids: List[str] = results["ids"][0]
-    return ids
 
 
 def write_results(
@@ -198,12 +192,15 @@ def write_results(
     logger.info("Results written to %s", output_path)
 
 
-def run_evaluation() -> Dict[str, float]:
-    """Run the full evaluation pipeline.
+def run_evaluation(mode: str = "dense") -> Dict[str, float]:
+    """Run the evaluation pipeline for a specific retrieval mode.
 
-    Loads the dataset, retrieves top-5 chunks for each question using Dense
-    retrieval, computes Recall@1, Recall@5, and MRR, and writes results to
-    eval/results.md.
+    Loads the dataset, retrieves top-5 chunks for each question using the
+    specified retrieval mode, computes Recall@1, Recall@5, and MRR, and
+    writes results to eval/results.md.
+
+    Args:
+        mode: Retrieval mode ("dense", "hybrid", or "rerank").
 
     Returns:
         Dictionary mapping metric names to their computed values.
@@ -212,8 +209,6 @@ def run_evaluation() -> Dict[str, float]:
     if not dataset:
         raise ValueError("Evaluation dataset is empty.")
 
-    _, collection = create_chroma_collection(settings.chroma_persist_dir)
-
     all_retrieved: List[Tuple[List[str], str, int]] = []
 
     for entry in dataset:
@@ -221,7 +216,7 @@ def run_evaluation() -> Dict[str, float]:
         gold_doc_id: str = entry["gold_doc_id"]
         gold_chunk_id: int = entry["gold_chunk_id"]
 
-        retrieved_ids: List[str] = retrieve_top_k(question, k=TOP_K, collection=collection)
+        retrieved_ids: List[str] = retrieve_top_k(question, k=TOP_K_RECALL, mode=mode)
         all_retrieved.append((retrieved_ids, gold_doc_id, gold_chunk_id))
         logger.debug(
             "Query: %s | Retrieved: %s | Gold: %s_%d",
@@ -241,14 +236,133 @@ def run_evaluation() -> Dict[str, float]:
         "MRR": mrr,
     }
 
-    write_results(results, num_queries=len(dataset))
+    write_results(results, num_queries=len(dataset), mode=mode)
     return results
+
+
+def run_all_evaluations() -> None:
+    """Run evaluation for all retrieval modes and write combined results."""
+    dataset: List[Dict[str, Any]] = load_dataset()
+    if not dataset:
+        raise ValueError("Evaluation dataset is empty.")
+
+    all_results: Dict[str, Dict[str, float]] = {}
+
+    for mode in MODES:
+        logger.info("Running evaluation for mode: %s", mode)
+        all_retrieved: List[Tuple[List[str], str, int]] = []
+
+        for entry in dataset:
+            question: str = entry["question"]
+            gold_doc_id: str = entry["gold_doc_id"]
+            gold_chunk_id: int = entry["gold_chunk_id"]
+
+            retrieved_ids: List[str] = retrieve_top_k(question, k=TOP_K_RECALL, mode=mode)
+            all_retrieved.append((retrieved_ids, gold_doc_id, gold_chunk_id))
+
+        recall_1: float = compute_recall_at_k(all_retrieved, k=1)
+        recall_5: float = compute_recall_at_k(all_retrieved, k=5)
+        mrr: float = compute_mrr(all_retrieved)
+
+        all_results[mode] = {
+            "Recall@1": recall_1,
+            "Recall@5": recall_5,
+            "MRR": mrr,
+        }
+
+    write_combined_results(all_results, num_queries=len(dataset))
+
+
+def write_results(
+    results: Dict[str, float],
+    num_queries: int,
+    output_path: Path = RESULTS_PATH,
+    mode: str = "dense",
+) -> None:
+    """Write evaluation results as a markdown table.
+
+    Args:
+        results: Dictionary mapping metric names to values.
+        num_queries: Number of queries evaluated.
+        output_path: Path where the markdown results file will be written.
+        mode: Retrieval mode being evaluated.
+    """
+    lines: List[str] = [
+        "# RAG Evaluation Results",
+        "",
+        f"**Mode:** {mode.upper()}",
+        f"**Number of queries:** {num_queries}",
+        "",
+        "| Metric | Value |",
+        "|--------|-------|",
+    ]
+    for metric_name, value in results.items():
+        lines.append(f"| {metric_name} | {value:.4f} |")
+    lines.append("")
+    lines.append("---")
+    lines.append("*Generated by eval/run_eval.py*")
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    logger.info("Results written to %s", output_path)
+
+
+def write_combined_results(
+    results: Dict[str, Dict[str, float]],
+    num_queries: int,
+    output_path: Path = RESULTS_PATH,
+) -> None:
+    """Write combined evaluation results for all modes as a markdown table.
+
+    Args:
+        results: Dictionary mapping mode names to metric dictionaries.
+        num_queries: Number of queries evaluated.
+        output_path: Path where the markdown results file will be written.
+    """
+    lines: List[str] = [
+        "# RAG Evaluation Results (All Modes)",
+        "",
+        f"**Number of queries:** {num_queries}",
+        "",
+        "| Mode | Recall@1 | Recall@5 | MRR |",
+        "|------|----------|----------|-----|",
+    ]
+
+    for mode, metrics in results.items():
+        recall_1 = metrics.get("Recall@1", 0.0)
+        recall_5 = metrics.get("Recall@5", 0.0)
+        mrr = metrics.get("MRR", 0.0)
+        lines.append(f"| {mode} | {recall_1:.4f} | {recall_5:.4f} | {mrr:.4f} |")
+
+    lines.append("")
+    lines.append("---")
+    lines.append("*Generated by eval/run_eval.py*")
+
+    with open(output_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+    logger.info("Combined results written to %s", output_path)
 
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
-    eval_results: Dict[str, float] = run_evaluation()
-    print("\n=== Evaluation Results (Dense Baseline) ===")
-    for metric, value in eval_results.items():
-        print(f"  {metric}: {value:.4f}")
-    print(f"\nResults written to {RESULTS_PATH}")
+    import sys
+
+    if len(sys.argv) > 1:
+        mode = sys.argv[1]
+        if mode in MODES:
+            eval_results: Dict[str, float] = run_evaluation(mode=mode)
+            print(f"\n=== Evaluation Results ({mode.upper()}) ===")
+            for metric, value in eval_results.items():
+                print(f"  {metric}: {value:.4f}")
+            print(f"\nResults written to {RESULTS_PATH}")
+        else:
+            print(f"Invalid mode: {mode}. Valid modes are: {', '.join(MODES)}")
+    else:
+        run_all_evaluations()
+        print("\n=== Evaluation Results (All Modes) ===")
+        for mode, metrics in all_results.items():
+            print(f"\n**Mode: {mode}**")
+            for metric, value in metrics.items():
+                print(f"  {metric}: {value:.4f}")
+        print(f"\nResults written to {RESULTS_PATH}")
+
