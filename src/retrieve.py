@@ -83,7 +83,9 @@ class RetrievalEngine:
             rrf_results = self._rrf(dense_results, bm25_results)
             
             if mode == "hybrid":
-                return [{"id": id_, "score": score} for id_, score in rrf_results[:top_k]]
+                retrieved_ids = [id_ for id_, _ in rrf_results[:top_k]]
+                return [{"id": id_, "score": 0.0, "content": self.documents[self.ids.index(id_)]}
+                        for id_ in retrieved_ids]
             
             # Rerank
             candidate_ids = [id_ for id_, _ in rrf_results[:50]]

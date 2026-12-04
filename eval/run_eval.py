@@ -271,6 +271,7 @@ def run_all_evaluations() -> Dict[str, Dict[str, float]]:
         }
 
     write_combined_results(all_results, num_queries=len(dataset))
+    return all_results
 
 
 def write_results(
