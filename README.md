@@ -104,7 +104,7 @@ Available modes: `dense`, `hybrid`, `rerank`.
 - **Reranker**: `BAAI/bge-reranker-base` via transformers CrossEncoder
 - **BM25**: `rank-bm25` (BM25Okapi)
 - **Vector DB**: Chroma 1.5.9 (persistent, cosine similarity)
-- **Contextual enrichment**: FreeLLMAPI router (local LLM pool at `http://127.0.0.1:31415`) with model **claude-sonnet-4-5** via Anthropic-compatible gateway (currently placeholder in ingest, not yet evaluated)
+- **Contextual enrichment**: Claude API (`anthropic` Python SDK). `ANTHROPIC_BASE_URL` is optional and defaults to `https://api.anthropic.com`; point it to a local LLM router if you need one.
 
 ## Limitations
 

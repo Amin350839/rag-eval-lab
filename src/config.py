@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables or .env file."""
 
     ANTHROPIC_API_KEY: str = ""
+    ANTHROPIC_BASE_URL: str = "https://api.anthropic.com"  # Optional: use a local proxy if needed
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     RERANKER_MODEL: str = "BAAI/bge-reranker-base"
     CHROMA_PERSIST_DIR: str = "./data/chroma"
@@ -20,6 +21,10 @@ class Settings(BaseSettings):
     @property
     def anthropic_api_key(self) -> str:
         return self.ANTHROPIC_API_KEY
+
+    @property
+    def anthropic_base_url(self) -> str:
+        return self.ANTHROPIC_BASE_URL
 
     @property
     def embedding_model(self) -> str:
