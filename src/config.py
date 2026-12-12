@@ -6,6 +6,7 @@ class Settings(BaseSettings):
 
     ANTHROPIC_API_KEY: str = ""
     ANTHROPIC_BASE_URL: str = "https://api.anthropic.com"  # Optional: use a local proxy if needed
+    LLM_MODEL: str = "claude-3-5-sonnet-20240620"  # Default model, can be overridden
     EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
     RERANKER_MODEL: str = "BAAI/bge-reranker-base"
     CHROMA_PERSIST_DIR: str = "./data/chroma"
@@ -45,6 +46,10 @@ class Settings(BaseSettings):
     @property
     def chunk_overlap(self) -> int:
         return self.CHUNK_OVERLAP
+
+    @property
+    def llm_model(self) -> str:
+        return self.LLM_MODEL
 
 
 settings: Settings = Settings()

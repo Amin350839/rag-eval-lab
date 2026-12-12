@@ -7,7 +7,10 @@ from src.config import settings
 
 class AnswerGenerator:
     def __init__(self) -> None:
-        self.client = Anthropic(api_key=settings.anthropic_api_key)
+        self.client = Anthropic(
+            api_key=settings.anthropic_api_key or "not-needed",
+            base_url=settings.anthropic_base_url
+        )
 
     def generate_answer(self, query: str, chunks: List[Dict]) -> Dict:
         """Generate an answer using retrieved chunks with citations.
@@ -30,7 +33,7 @@ class AnswerGenerator:
         )
 
         response = self.client.messages.create(
-            model="claude-3-5-sonnet-20240620",
+            model=settings.llm_model,
             max_tokens=500,
             messages=[{"role": "user", "content": prompt}],
         )
